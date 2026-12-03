@@ -17,22 +17,26 @@ class ControladorAtendimento:
         return self.__atendimento_dao.get_all()
 
     def retornar(self):
-        self.__controlador_sistema.abre_tela()
+        pass
 
     def abre_tela(self):
         lista_opcoes = {1: self.incluir_atendimento, 2: self.alterar_atendimento,
                         3: self.excluir_atendimento, 4: self.listar_atendimentos,
                         5: self.incluir_procedimento, 6: self.alterar_procedimento,
-                        7: self.excluir_procedimento, 8: self.listar_procedimentos,
-                        0: self.retornar}
+                        7: self.excluir_procedimento, 8: self.listar_procedimentos}
 
         while True:
             opcao_escolhida = self.__tela_atendimento.mostra_tela_opcoes()
+            if opcao_escolhida == 0:
+                self.retornar()
+                return
             funcao_escolhida = lista_opcoes[opcao_escolhida]
             funcao_escolhida()
 
     def incluir_atendimento(self):
         dados = self.__tela_atendimento.pega_dados_atendimento()
+        if dados == None:
+            return
 
         if self.pega_atendimento_por_codigo(dados["codigo"]) != None:
             self.__tela_atendimento.mostra_mensagem("já existe um atendimento com esse código")
@@ -103,6 +107,8 @@ class ControladorAtendimento:
             return
 
         dados = self.__tela_atendimento.pega_dados_atendimento()
+        if dados == None:
+            return
 
         atendimento_com_mesmo_codigo = self.pega_atendimento_por_codigo(dados["codigo"])
         if atendimento_com_mesmo_codigo != None and atendimento_com_mesmo_codigo != atendimento:
@@ -194,8 +200,9 @@ class ControladorAtendimento:
             self.__tela_atendimento.mostra_mensagem("Nenhum atendimento registrado")
             return
 
+        dados_atendimentos = []
         for atendimento in atendimentos:
-            self.__tela_atendimento.mostra_atendimento({
+            dados_atendimentos.append({
                 "codigo": atendimento.codigo,
                 "data": atendimento.data.strftime("%d/%m/%Y"),
                 "horario_inicio": atendimento.horario_inicio.strftime("%H:%M"),
@@ -209,12 +216,17 @@ class ControladorAtendimento:
                 "valor_restante": atendimento.valor_restante(),
                 "parcelas_pagas": len(atendimento.pagamentos),
                 "numero_parcelas": atendimento.numero_parcelas})
+        self.__tela_atendimento.mostra_atendimentos(dados_atendimentos)
 
     def pega_atendimento_por_codigo(self, codigo: int) -> Atendimento:
         return self.__atendimento_dao.get(codigo)
 
     def atualiza_atendimento(self, atendimento: Atendimento):
         self.__atendimento_dao.add(atendimento)
+
+    def atualiza_atendimentos(self):
+        for atendimento in self.__atendimento_dao.get_all():
+            self.atualiza_atendimento(atendimento)
 
     def incluir_procedimento(self):
         self.listar_atendimentos()
@@ -230,6 +242,8 @@ class ControladorAtendimento:
             return
 
         dados = self.__tela_atendimento.pega_dados_procedimento()
+        if dados == None:
+            return
 
         for procedimento in atendimento.procedimentos:
             if procedimento.codigo == dados["codigo"]:
@@ -257,12 +271,13 @@ class ControladorAtendimento:
             self.__tela_atendimento.mostra_mensagem("Atendimento já foi todo pago, não é possível mudar os procedimentos")
             return
 
+        dados_procedimentos = []
         for procedimento in atendimento.procedimentos:
-            dados = {"codigo": procedimento.codigo,
-                     "descricao": procedimento.descricao,
-                     "custo": procedimento.custo,
-                     "profissional": procedimento.profissional.nome}
-            self.__tela_atendimento.mostra_procedimento(dados)
+            dados_procedimentos.append({"codigo": procedimento.codigo,
+                                        "descricao": procedimento.descricao,
+                                        "custo": procedimento.custo,
+                                        "profissional": procedimento.profissional.nome})
+        self.__tela_atendimento.mostra_procedimentos(dados_procedimentos)
 
         codigo = self.__tela_atendimento.seleciona_procedimento()
         procedimento_escolhido = None
@@ -275,6 +290,8 @@ class ControladorAtendimento:
             return
 
         dados = self.__tela_atendimento.pega_dados_procedimento()
+        if dados == None:
+            return
 
         for procedimento in atendimento.procedimentos:
             if procedimento.codigo == dados["codigo"] and procedimento != procedimento_escolhido:
@@ -305,12 +322,13 @@ class ControladorAtendimento:
             self.__tela_atendimento.mostra_mensagem("Atendimento já foi todo pago, não é possível mudar os procedimentos")
             return
 
+        dados_procedimentos = []
         for procedimento in atendimento.procedimentos:
-            dados = {"codigo": procedimento.codigo,
-                     "descricao": procedimento.descricao,
-                     "custo": procedimento.custo,
-                     "profissional": procedimento.profissional.nome}
-            self.__tela_atendimento.mostra_procedimento(dados)
+            dados_procedimentos.append({"codigo": procedimento.codigo,
+                                        "descricao": procedimento.descricao,
+                                        "custo": procedimento.custo,
+                                        "profissional": procedimento.profissional.nome})
+        self.__tela_atendimento.mostra_procedimentos(dados_procedimentos)
 
         codigo = self.__tela_atendimento.seleciona_procedimento()
         for procedimento in atendimento.procedimentos:
@@ -334,9 +352,11 @@ class ControladorAtendimento:
             self.__tela_atendimento.mostra_mensagem("Nenhum procedimento registrado nesse atendimento")
             return
 
+        dados_procedimentos = []
         for procedimento in atendimento.procedimentos:
-            dados = {"codigo": procedimento.codigo,
-                     "descricao": procedimento.descricao,
-                     "custo": procedimento.custo,
-                     "profissional": procedimento.profissional.nome}
-            self.__tela_atendimento.mostra_procedimento(dados)
+            dados_procedimentos.append({"codigo": procedimento.codigo,
+                                        "descricao": procedimento.descricao,
+                                        "custo": procedimento.custo,
+                                        "profissional": procedimento.profissional.nome})
+        self.__tela_atendimento.mostra_procedimentos(dados_procedimentos)
+

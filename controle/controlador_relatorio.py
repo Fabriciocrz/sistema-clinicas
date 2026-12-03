@@ -11,29 +11,22 @@ class ControladorRelatorio:
         pass
 
     def abre_tela(self):
-        opcoes = {
-            1: self.clinicas_com_mais_atendimentos,
-            2: self.atendimentos_mais_caros_e_baratos,
-            3: self.procedimentos_mais_realizados,
-            4: self.procedimentos_mais_caros_e_baratos,
-        }
+        lista_opcoes = {1: self.clinicas_com_mais_atendimentos, 2: self.atendimentos_mais_caros_e_baratos,
+                        3: self.procedimentos_mais_realizados, 4: self.procedimentos_mais_caros_e_baratos}
 
         while True:
-            opcao = self.__tela_relatorio.tela_opcoes()
-            if opcao == 0:
+            opcao_escolhida = self.__tela_relatorio.mostra_tela_opcoes()
+            if opcao_escolhida == 0:
                 self.retornar()
                 return
-            opcoes[opcao]()
+            funcao_escolhida = lista_opcoes[opcao_escolhida]
+            funcao_escolhida()
 
     def clinicas_com_mais_atendimentos(self):
-        atendimentos = (
-            self.__controlador_sistema.controlador_atendimento.atendimentos
-        )
+        atendimentos = self.__controlador_sistema.controlador_atendimento.atendimentos
 
         if len(atendimentos) == 0:
-            self.__tela_relatorio.mostra_mensagem(
-                "Nenhum atendimento registrado"
-            )
+            self.__tela_relatorio.mostra_mensagem("Nenhum atendimento registrado")
             return
 
         contagem = {}
@@ -52,23 +45,14 @@ class ControladorRelatorio:
         linhas = []
         for nome_clinica in contagem:
             if contagem[nome_clinica] == maior_quantidade:
-                linhas.append(
-                    f"Com mais atendimentos: {nome_clinica} "
-                    f"({maior_quantidade})"
-                )
-        self.__tela_relatorio.mostra_relatorio(
-            "Clínicas com maior número de atendimentos", linhas
-        )
+                linhas.append(f"Com mais atendimentos: {nome_clinica} ({maior_quantidade})")
+        self.__tela_relatorio.mostra_relatorio("Clínicas com maior número de atendimentos", linhas)
 
     def atendimentos_mais_caros_e_baratos(self):
-        atendimentos = (
-            self.__controlador_sistema.controlador_atendimento.atendimentos
-        )
+        atendimentos = self.__controlador_sistema.controlador_atendimento.atendimentos
 
         if len(atendimentos) == 0:
-            self.__tela_relatorio.mostra_mensagem(
-                "Nenhum atendimento registrado"
-            )
+            self.__tela_relatorio.mostra_mensagem("Nenhum atendimento registrado")
             return
 
         mais_caro = atendimentos[0]
@@ -81,22 +65,12 @@ class ControladorRelatorio:
                 mais_barato = atendimento
 
         linhas = []
-        linhas.append(
-            f"Mais caro: código {mais_caro.codigo} (R$ "
-            f"{mais_caro.valor_total():.2f})"
-        )
-        linhas.append(
-            f"Mais barato: código {mais_barato.codigo} (R$ "
-            f"{mais_barato.valor_total():.2f})"
-        )
-        self.__tela_relatorio.mostra_relatorio(
-            "Atendimentos mais caros e mais baratos", linhas
-        )
+        linhas.append(f"Mais caro: código {mais_caro.codigo} (R$ {mais_caro.valor_total():.2f})")
+        linhas.append(f"Mais barato: código {mais_barato.codigo} (R$ {mais_barato.valor_total():.2f})")
+        self.__tela_relatorio.mostra_relatorio("Atendimentos mais caros e mais baratos", linhas)
 
     def procedimentos_mais_realizados(self):
-        atendimentos = (
-            self.__controlador_sistema.controlador_atendimento.atendimentos
-        )
+        atendimentos = self.__controlador_sistema.controlador_atendimento.atendimentos
 
         contagem = {}
         for atendimento in atendimentos:
@@ -108,9 +82,7 @@ class ControladorRelatorio:
                     contagem[descricao] = 1
 
         if len(contagem) == 0:
-            self.__tela_relatorio.mostra_mensagem(
-                "Nenhum procedimento registrado"
-            )
+            self.__tela_relatorio.mostra_mensagem("Nenhum procedimento registrado")
             return
 
         maior_quantidade = 0
@@ -121,17 +93,11 @@ class ControladorRelatorio:
         linhas = []
         for descricao in contagem:
             if contagem[descricao] == maior_quantidade:
-                linhas.append(
-                    f"Mais realizado: {descricao} ({maior_quantidade} vez(es))"
-                )
-        self.__tela_relatorio.mostra_relatorio(
-            "Procedimentos mais realizados", linhas
-        )
+                linhas.append(f"Mais realizado: {descricao} ({maior_quantidade} vez(es))")
+        self.__tela_relatorio.mostra_relatorio("Procedimentos mais realizados", linhas)
 
     def procedimentos_mais_caros_e_baratos(self):
-        atendimentos = (
-            self.__controlador_sistema.controlador_atendimento.atendimentos
-        )
+        atendimentos = self.__controlador_sistema.controlador_atendimento.atendimentos
 
         procedimentos = []
         for atendimento in atendimentos:
@@ -139,9 +105,7 @@ class ControladorRelatorio:
                 procedimentos.append(procedimento)
 
         if len(procedimentos) == 0:
-            self.__tela_relatorio.mostra_mensagem(
-                "Nenhum procedimento registrado"
-            )
+            self.__tela_relatorio.mostra_mensagem("Nenhum procedimento registrado")
             return
 
         mais_caro = procedimentos[0]
@@ -153,13 +117,6 @@ class ControladorRelatorio:
                 mais_barato = procedimento
 
         linhas = []
-        linhas.append(
-            f"Mais caro: {mais_caro.descricao} (R$ {mais_caro.custo:.2f})"
-        )
-        linhas.append(
-            f"Mais barato: {mais_barato.descricao} (R$ "
-            f"{mais_barato.custo:.2f})"
-        )
-        self.__tela_relatorio.mostra_relatorio(
-            "Procedimentos mais caros e mais baratos", linhas
-        )
+        linhas.append(f"Mais caro: {mais_caro.descricao} (R$ {mais_caro.custo:.2f})")
+        linhas.append(f"Mais barato: {mais_barato.descricao} (R$ {mais_barato.custo:.2f})")
+        self.__tela_relatorio.mostra_relatorio("Procedimentos mais caros e mais baratos", linhas)

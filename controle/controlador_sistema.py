@@ -18,6 +18,33 @@ class ControladorSistema:
         self.__controlador_pagamento = ControladorPagamento(self)
         self.__controlador_relatorio = ControladorRelatorio(self)
         self.__tela_sistema = TelaSistema()
+        self.__religa_referencias()
+
+    def __religa_referencias(self):
+        for clinica in self.__controlador_clinica.clinicas:
+            for copia in list(clinica.profissionais):
+                oficial = self.__controlador_profissional.pega_profissional_por_cpf(copia.cpf)
+                if oficial != None:
+                    clinica.excluir_profissional(copia)
+                    clinica.incluir_profissional(oficial)
+
+        for atendimento in self.__controlador_atendimento.atendimentos:
+            paciente = self.__controlador_paciente.pega_paciente_por_cpf(atendimento.paciente.cpf)
+            if paciente != None:
+                atendimento.paciente = paciente
+            profissional = self.__controlador_profissional.pega_profissional_por_cpf(atendimento.profissional.cpf)
+            if profissional != None:
+                atendimento.profissional = profissional
+            clinica = self.__controlador_clinica.pega_clinica_por_codigo(atendimento.clinica.codigo)
+            if clinica != None:
+                atendimento.clinica = clinica
+            tipo = self.__controlador_tipo_atendimento.pega_tipo_atendimento_por_codigo(atendimento.tipo_atendimento.codigo)
+            if tipo != None:
+                atendimento.tipo_atendimento = tipo
+            for procedimento in atendimento.procedimentos:
+                profissional_procedimento = self.__controlador_profissional.pega_profissional_por_cpf(procedimento.profissional.cpf)
+                if profissional_procedimento != None:
+                    procedimento.profissional = profissional_procedimento
 
     @property
     def controlador_paciente(self):

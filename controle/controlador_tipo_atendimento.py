@@ -57,6 +57,7 @@ class ControladorTipoAtendimento:
             tipo_atendimento.nome = novos_dados["nome"]
             self.__tipo_atendimento_dao.remove(codigo_antigo)
             self.__tipo_atendimento_dao.add(tipo_atendimento)
+            self.__controlador_sistema.controlador_atendimento.atualiza_atendimentos()
             self.__tela_tipo_atendimento.mostra_mensagem("Tipo de atendimento alterado")
 
 

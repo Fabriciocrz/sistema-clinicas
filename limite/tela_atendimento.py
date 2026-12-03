@@ -1,127 +1,204 @@
-from datetime import date, datetime, time
+import FreeSimpleGUI as sg
+from datetime import datetime, time
 
 
 class TelaAtendimento:
 
-    def le_numero_tela(self, mensagem=" ", numeros_validos=None):
-        while True:
-            valor_registrado = input(mensagem)
-            try:
-                valor_int = int(valor_registrado)
-                if numeros_validos and valor_int not in numeros_validos:
-                    raise ValueError
-                return valor_int
-            except ValueError:
-                print("Valor Incorreto - Verifique as opções disponíveis")
-                if numeros_validos:
-                    print("Opções disponíveis: ", numeros_validos)
+    def __init__(self):
+        self.__window = None
 
+    def open(self):
+        button, values = self.__window.read()
+        return button, values
+
+    def close(self):
+        self.__window.close()
 
     def mostra_tela_opcoes(self):
-        print("-------- Atendimentos ---------")
-        print("Escolha sua opcao")
-        print("1 - Incluir atendimento")
-        print("2 - Alterar atendimento")
-        print("3 - Excluir atendimento")
-        print("4 - Listar atendimentos")
-        print("5 - Incluir procedimento em um atendimento")
-        print("6 - Alterar procedimento de um atendimento")
-        print("7 - Excluir procedimento de um atendimento")
-        print("8 - Listar procedimentos de um atendimento")
-        print("0 - Retornar")
-        opcao = self.le_numero_tela("Escolha a opcao:", [0,1,2,3,4,5,6,7,8])
-        return opcao
-
+        layout = [
+            [sg.Text("Atendimentos", font=("Helvetica", 16))],
+            [sg.Button("Incluir atendimento", key=1, size=(35, 1))],
+            [sg.Button("Alterar atendimento", key=2, size=(35, 1))],
+            [sg.Button("Excluir atendimento", key=3, size=(35, 1))],
+            [sg.Button("Listar atendimentos", key=4, size=(35, 1))],
+            [sg.Button("Incluir procedimento em um atendimento", key=5, size=(35, 1))],
+            [sg.Button("Alterar procedimento de um atendimento", key=6, size=(35, 1))],
+            [sg.Button("Excluir procedimento de um atendimento", key=7, size=(35, 1))],
+            [sg.Button("Listar procedimentos de um atendimento", key=8, size=(35, 1))],
+            [sg.Button("Retornar", key=0, size=(35, 1))]
+        ]
+        self.__window = sg.Window("Atendimentos", layout)
+        button, values = self.open()
+        self.close()
+        if button == sg.WIN_CLOSED:
+            return 0
+        return button
 
     def pega_dados_atendimento(self):
-        codigo = self.le_numero_tela("Código do atendimento: ")
-        cpf_paciente = input("CPF do paciente: ").replace(".", "").replace("-", "")
-        cpf_profissional = input("CPF do profissional: ").replace(".", "").replace("-", "")
-        codigo_clinica = self.le_numero_tela("Código da clínica: ")
-        codigo_tipo = self.le_numero_tela("Código do tipo de atendimento: ")
-        data = self.__le_data("Data (dd/mm/aaaa): ")
-        horario_inicio = self.__le_horario("Horário de início (HH:MM): ")
-        horario_fim = self.__le_horario("Horário de fim (HH:MM): ")
-        valor_base = self.__le_valor("Valor base (R$): ")
-        numero_parcelas = self.le_numero_tela("Número de parcelas (1 até 12): ", list(range(1,13)))
-        return {"codigo": codigo,
-                "cpf_paciente": cpf_paciente,
-                "cpf_profissional": cpf_profissional,
-                "codigo_clinica": codigo_clinica,
-                "codigo_tipo": codigo_tipo,
-                "data": data,
-                "horario_inicio": horario_inicio,
-                "horario_fim": horario_fim,
-                "valor_base": valor_base,
-                "numero_parcelas": numero_parcelas}
+        layout = [
+            [sg.Text("Código do atendimento:", size=(28, 1)), sg.InputText(key="codigo")],
+            [sg.Text("CPF do paciente:", size=(28, 1)), sg.InputText(key="cpf_paciente")],
+            [sg.Text("CPF do profissional:", size=(28, 1)), sg.InputText(key="cpf_profissional")],
+            [sg.Text("Código da clínica:", size=(28, 1)), sg.InputText(key="codigo_clinica")],
+            [sg.Text("Código do tipo de atendimento:", size=(28, 1)), sg.InputText(key="codigo_tipo")],
+            [sg.Text("Data (dd/mm/aaaa):", size=(28, 1)), sg.InputText(key="data")],
+            [sg.Text("Horário de início (HH:MM):", size=(28, 1)), sg.InputText(key="horario_inicio")],
+            [sg.Text("Horário de fim (HH:MM):", size=(28, 1)), sg.InputText(key="horario_fim")],
+            [sg.Text("Valor base (R$):", size=(28, 1)), sg.InputText(key="valor_base")],
+            [sg.Text("Número de parcelas (1 até 12):", size=(28, 1)), sg.InputText(key="numero_parcelas")],
+            [sg.Button("Confirmar"), sg.Button("Cancelar")]
+        ]
+        self.__window = sg.Window("Dados do Atendimento", layout)
 
+        while True:
+            button, values = self.open()
+            if button == sg.WIN_CLOSED or button == "Cancelar":
+                self.close()
+                return None
+            try:
+                codigo = int(values["codigo"])
+                codigo_clinica = int(values["codigo_clinica"])
+                codigo_tipo = int(values["codigo_tipo"])
+                numero_parcelas = int(values["numero_parcelas"])
+            except ValueError:
+                sg.popup("Códigos e número de parcelas precisam ser números inteiros")
+                continue
+            try:
+                data = self.__converte_data(values["data"])
+            except ValueError:
+                sg.popup("Data inválida. Use o formato dd/mm/aaaa.")
+                continue
+            try:
+                horario_inicio = self.__converte_horario(values["horario_inicio"])
+                horario_fim = self.__converte_horario(values["horario_fim"])
+            except ValueError:
+                sg.popup("Horário inválido. Use o formato HH:MM.")
+                continue
+            try:
+                valor_base = self.__converte_valor(values["valor_base"])
+            except ValueError:
+                sg.popup("Valor inválido. Digite um número, ex.: 150,00")
+                continue
+            if valor_base < 0:
+                sg.popup("O valor base não pode ser negativo")
+                continue
+            if numero_parcelas < 1 or numero_parcelas > 12:
+                sg.popup("O número de parcelas deve ser de 1 até 12")
+                continue
 
-    def mostra_atendimento(self,dados):
-        print("----------------------------------------")
-        print("Código:", dados["codigo"])
-        print("Data:", dados["data"], "das", dados["horario_inicio"], "às", dados["horario_fim"])
-        print("Clínica:", dados["clinica"])
-        print("Paciente:", dados["paciente"])
-        print("Profissional:", dados["profissional"])
-        print("Tipo:", dados["tipo_atendimento"])
-        print("Valor total: R$", dados["valor_total"])
-        print("Pago: R$", dados["total_pago"], "- Restante: R$", dados["valor_restante"])
-        print("Parcelas:", dados["parcelas_pagas"], "de", dados["numero_parcelas"])
- 
+            self.close()
+            return {"codigo": codigo,
+                    "cpf_paciente": self.__limpa_cpf(values["cpf_paciente"]),
+                    "cpf_profissional": self.__limpa_cpf(values["cpf_profissional"]),
+                    "codigo_clinica": codigo_clinica,
+                    "codigo_tipo": codigo_tipo,
+                    "data": data,
+                    "horario_inicio": horario_inicio,
+                    "horario_fim": horario_fim,
+                    "valor_base": valor_base,
+                    "numero_parcelas": numero_parcelas}
+
+    def mostra_atendimentos(self, dados_atendimentos):
+        texto = ""
+        for dados in dados_atendimentos:
+            texto += f"Código: {dados['codigo']}\n"
+            texto += f"Data: {dados['data']} das {dados['horario_inicio']} às {dados['horario_fim']}\n"
+            texto += f"Clínica: {dados['clinica']}\n"
+            texto += f"Paciente: {dados['paciente']}\n"
+            texto += f"Profissional: {dados['profissional']}\n"
+            texto += f"Tipo: {dados['tipo_atendimento']}\n"
+            texto += f"Valor total: R$ {dados['valor_total']:.2f}\n"
+            texto += f"Pago: R$ {dados['total_pago']:.2f} - Restante: R$ {dados['valor_restante']:.2f}\n"
+            texto += f"Parcelas: {dados['parcelas_pagas']} de {dados['numero_parcelas']}\n"
+            texto += "----------------------------------------\n"
+        sg.popup_scrolled(texto, title="Atendimentos", size=(60, 20))
 
     def mostra_mensagem(self, mensagem):
-        print(mensagem)
-
+        sg.popup(mensagem, title="Atendimentos")
 
     def seleciona_atendimento(self):
-        codigo = self.le_numero_tela("Código do atendimento: ")
-        return codigo
-
+        return self.__le_codigo("Selecionar Atendimento", "Código do atendimento:")
 
     def pega_dados_procedimento(self):
-        print("-------- Dados do Procedimento ---------")
-        codigo = self.le_numero_tela("Código do procedimento: ")
-        descricao = input("Descrição: ")
-        custo = self.__le_valor("Custo (R$): ")
-        cpf_profissional = input("CPF do profissional responsável: ").replace(".", "").replace("-", "")
-        return {"codigo": codigo,
-                "descricao": descricao,
-                "custo": custo,
-                "cpf_profissional": cpf_profissional}
+        layout = [
+            [sg.Text("Código do procedimento:", size=(28, 1)), sg.InputText(key="codigo")],
+            [sg.Text("Descrição:", size=(28, 1)), sg.InputText(key="descricao")],
+            [sg.Text("Custo (R$):", size=(28, 1)), sg.InputText(key="custo")],
+            [sg.Text("CPF do profissional responsável:", size=(28, 1)), sg.InputText(key="cpf_profissional")],
+            [sg.Button("Confirmar"), sg.Button("Cancelar")]
+        ]
+        self.__window = sg.Window("Dados do Procedimento", layout)
 
- 
-    def mostra_procedimento(self, dados):
-        print("----------------------------------------")
-        print ("Código:", dados["codigo"])
-        print ("Descrição", dados["descricao"])
-        print("Custo: R$", dados["custo"])
-        print("Profissional:", dados["profissional"])
+        while True:
+            button, values = self.open()
+            if button == sg.WIN_CLOSED or button == "Cancelar":
+                self.close()
+                return None
+            try:
+                codigo = int(values["codigo"])
+            except ValueError:
+                sg.popup("O código precisa ser um número inteiro")
+                continue
+            descricao = values["descricao"].strip()
+            if descricao == "":
+                sg.popup("A descrição não pode ficar vazia")
+                continue
+            try:
+                custo = self.__converte_valor(values["custo"])
+            except ValueError:
+                sg.popup("Custo inválido. Digite um número, ex.: 150,00")
+                continue
+            if custo < 0:
+                sg.popup("O custo não pode ser negativo")
+                continue
 
- 
+            self.close()
+            return {"codigo": codigo,
+                    "descricao": descricao,
+                    "custo": custo,
+                    "cpf_profissional": self.__limpa_cpf(values["cpf_profissional"])}
+
+    def mostra_procedimentos(self, dados_procedimentos):
+        texto = ""
+        for dados in dados_procedimentos:
+            texto += f"Código: {dados['codigo']}\n"
+            texto += f"Descrição: {dados['descricao']}\n"
+            texto += f"Custo: R$ {dados['custo']:.2f}\n"
+            texto += f"Profissional: {dados['profissional']}\n"
+            texto += "----------------------------------------\n"
+        sg.popup_scrolled(texto, title="Procedimentos", size=(60, 15))
+
     def seleciona_procedimento(self):
-        codigo = self.le_numero_tela("Código do procedimento: ")
-        return codigo
+        return self.__le_codigo("Selecionar Procedimento", "Código do procedimento:")
 
+    def __le_codigo(self, titulo, mensagem):
+        layout = [
+            [sg.Text(mensagem), sg.InputText(key="codigo")],
+            [sg.Button("Confirmar"), sg.Button("Cancelar")]
+        ]
+        self.__window = sg.Window(titulo, layout)
 
-    def __le_data(self, mensagem):
         while True:
+            button, values = self.open()
+            if button == sg.WIN_CLOSED or button == "Cancelar":
+                self.close()
+                return None
             try:
-                return datetime.strptime(input(mensagem).strip(), "%d/%m/%Y").date()
+                codigo = int(values["codigo"])
             except ValueError:
-                print("Data inválida. Use o formato dd/mm/aaaa.")
+                sg.popup("Digite um número inteiro")
+                continue
+            self.close()
+            return codigo
 
- 
-    def __le_horario(self, mensagem):
-        while True:
-            try:
-                return time.fromisoformat(input(mensagem).strip())
-            except ValueError:
-                print("Horário inválido. Use o formato HH:MM.")
+    def __converte_data(self, texto):
+        return datetime.strptime(texto.strip(), "%d/%m/%Y").date()
 
- 
-    def __le_valor(self, mensagem):
-        while True:
-            try:
-                return float(input(mensagem).strip().replace(",", "."))
-            except ValueError:
-                print("Valor inválido. Digite um número, ex.: 150,00")
+    def __converte_horario(self, texto):
+        return time.fromisoformat(texto.strip())
+
+    def __converte_valor(self, texto):
+        return float(texto.strip().replace(",", "."))
+
+    def __limpa_cpf(self, texto):
+        return texto.strip().replace(".", "").replace("-", "")
