@@ -1,29 +1,33 @@
+import FreeSimpleGUI as sg
+
 class TelaSistema:
 
-    def le_numero_tela(self, mensagem= " ", numeros_validos = None):
-        while True:
-            valor_registrado = input(mensagem)
-            try:
-                valor_int = int(valor_registrado)
-                if numeros_validos and valor_int not in numeros_validos:
-                    raise ValueError
-                return valor_int
-            except ValueError:
-                print("Valor Incorreto - Verifique as opções disponíveis")
-                if numeros_validos:
-                    print("Opções disponíveis: ", numeros_validos)
+    def __init__(self):
+        self.__window = None
 
+    def open(self):
+        button, values = self.__window.read()
+        return button, values
+
+    def close(self):
+        self.__window.close()
 
     def mostra_tela_opcoes(self):
-        print("-------- Sistema inicial ---------")
-        print("Escolha sua opcao")
-        print("1 - Menu - Paciente")
-        print("2 - Menu - Profissional")
-        print("3 - Menu - Clinica")
-        print("4 - Menu - Tipo de Atendimento")
-        print("5 - Menu - Atendimento")
-        print("6 - Menu - Pagamentos")
-        print("7 - Menu - Relatórios")
-        print("0 - Finalizar sistema")
-        opcao = self.le_numero_tela("Escolha a opcao:", [0,1,2,3,4,5,6,7])
-        return opcao
+        layout = [
+            [sg.Text("Sistema de Clínicas", font=("Helvetica", 18))],
+            [sg.Text("Escolha uma opção:")],
+            [sg.Button("Pacientes", key=1, size=(30, 1))],
+            [sg.Button("Profissionais", key=2, size=(30, 1))],
+            [sg.Button("Clínicas", key=3, size=(30, 1))],
+            [sg.Button("Tipos de Atendimento", key=4, size=(30, 1))],
+            [sg.Button("Atendimentos", key=5, size=(30, 1))],
+            [sg.Button("Pagamentos", key=6, size=(30, 1))],
+            [sg.Button("Relatórios", key=7, size=(30, 1))],
+            [sg.Button("Finalizar sistema", key=0, size=(30, 1))]
+        ]
+        self.__window = sg.Window("Sistema de Clínicas", layout)
+        button, values = self.open()
+        self.close()
+        if button == sg.WIN_CLOSED:
+            return 0
+        return button
