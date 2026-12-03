@@ -10,14 +10,17 @@ class ControladorTipoAtendimento:
         self.__tela_tipo_atendimento = TelaTipoAtendimento()
 
     def retornar(self):
-        self.__controlador_sistema.abre_tela()   
+        pass
 
     def abre_tela(self):
         lista_opcoes = {1: self.incluir_tipo_atendimento, 2: self.alterar_tipo_atendimento, 3: self.excluir_tipo_atendimento,
-                        4: self.listar_tipos_atendimento,  0: self.retornar}
+                        4: self.listar_tipos_atendimento}
 
         while True:
             opcao_escolhida = self.__tela_tipo_atendimento.mostra_tela_opcoes()
+            if opcao_escolhida == 0:
+                self.retornar()
+                return
             funcao_escolhida = lista_opcoes[opcao_escolhida]
             funcao_escolhida()
 
