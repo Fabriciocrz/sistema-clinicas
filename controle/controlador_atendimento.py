@@ -1,5 +1,6 @@
 from entidade.atendimento import Atendimento
 from limite.tela_atendimento import TelaAtendimento
+from persistencia.atendimento_dao import AtendimentoDAO
 from exceptions.paciente_menor_de_idade_exception import PacienteMenorDeIdadeException
 from exceptions.fora_do_horario_de_funcionamento_exception import ForaDoHorarioDeFuncionamentoException
 
@@ -8,12 +9,12 @@ class ControladorAtendimento:
 
     def __init__(self, controlador_sistema):
         self.__controlador_sistema = controlador_sistema
-        self.__atendimentos = []
+        self.__atendimento_dao = AtendimentoDAO()
         self.__tela_atendimento = TelaAtendimento()
 
     @property
     def atendimentos(self) -> list:
-        return self.__atendimentos
+        return self.__atendimento_dao.get_all()
 
     def retornar(self):
         self.__controlador_sistema.abre_tela()
@@ -54,9 +55,15 @@ class ControladorAtendimento:
         if tipo_atendimento == None:
             self.__tela_atendimento.mostra_mensagem("Tipo de atendimento não encontrado")
             return
-        if profissional not in clinica.profissionais:
+        
+        vinculado = False
+        for profissional_da_clinica in clinica.profissionais:
+            if profissional_da_clinica.cpf == profissional.cpf:
+                vinculado = True
+        if not vinculado:
             self.__tela_atendimento.mostra_mensagem("Profissional não está vinculado a essa clínica")
             return
+        
         if dados["horario_inicio"] >= dados["horario_fim"]:
             self.__tela_atendimento.mostra_mensagem("O horário de início tem que ser antes do horário de fim")
             return
@@ -83,7 +90,7 @@ class ControladorAtendimento:
         atendimento = Atendimento(dados["data"], dados["horario_inicio"], dados["horario_fim"],
                                   dados["valor_base"], dados["codigo"], dados["numero_parcelas"],
                                   clinica, tipo_atendimento, profissional, paciente)
-        self.__atendimentos.append(atendimento)
+        self.__atendimento_dao.add(atendimento)
         self.__tela_atendimento.mostra_mensagem("Atendimento incluído")
 
     def alterar_atendimento(self):
@@ -119,9 +126,15 @@ class ControladorAtendimento:
         if tipo_atendimento == None:
             self.__tela_atendimento.mostra_mensagem("Tipo de atendimento não encontrado")
             return
-        if profissional not in clinica.profissionais:
+        
+        vinculado = False
+        for profissional_da_clinica in clinica.profissionais:
+            if profissional_da_clinica.cpf == profissional.cpf:
+                vinculado = True
+        if not vinculado:
             self.__tela_atendimento.mostra_mensagem("Profissional não está vinculado a essa clinica")
             return
+        
         if dados["horario_inicio"] >= dados["horario_fim"]:
             self.__tela_atendimento.mostra_mensagem("O horário de início tem que ser antes do horário de fim")
             return
@@ -148,6 +161,7 @@ class ControladorAtendimento:
             self.__tela_atendimento.mostra_mensagem(str(erro))
             return
 
+        codigo_antigo = atendimento.codigo
         atendimento.codigo = dados["codigo"]
         atendimento.paciente = paciente
         atendimento.profissional = profissional
@@ -158,6 +172,8 @@ class ControladorAtendimento:
         atendimento.horario_fim = dados["horario_fim"]
         atendimento.valor_base = dados["valor_base"]
         atendimento.numero_parcelas = dados["numero_parcelas"]
+        self.__atendimento_dao.remove(codigo_antigo)
+        self.__atendimento_dao.add(atendimento)
         self.__tela_atendimento.mostra_mensagem("Atendimento alterado")
 
     def excluir_atendimento(self):
@@ -169,15 +185,16 @@ class ControladorAtendimento:
             self.__tela_atendimento.mostra_mensagem("Atendimento não encontrado")
             return
 
-        self.__atendimentos.remove(atendimento)
+        self.__atendimento_dao.remove(atendimento.codigo)
         self.__tela_atendimento.mostra_mensagem("Atendimento removido")
 
     def listar_atendimentos(self):
-        if len(self.__atendimentos) == 0:
+        atendimentos = self.__atendimento_dao.get_all()
+        if len(atendimentos) == 0:
             self.__tela_atendimento.mostra_mensagem("Nenhum atendimento registrado")
             return
 
-        for atendimento in self.__atendimentos:
+        for atendimento in atendimentos:
             self.__tela_atendimento.mostra_atendimento({
                 "codigo": atendimento.codigo,
                 "data": atendimento.data.strftime("%d/%m/%Y"),
@@ -194,10 +211,10 @@ class ControladorAtendimento:
                 "numero_parcelas": atendimento.numero_parcelas})
 
     def pega_atendimento_por_codigo(self, codigo: int) -> Atendimento:
-        for atendimento in self.__atendimentos:
-            if atendimento.codigo == codigo:
-                return atendimento
-        return None
+        return self.__atendimento_dao.get(codigo)
+
+    def atualiza_atendimento(self, atendimento: Atendimento):
+        self.__atendimento_dao.add(atendimento)
 
     def incluir_procedimento(self):
         self.listar_atendimentos()
@@ -225,6 +242,7 @@ class ControladorAtendimento:
             return
 
         atendimento.incluir_procedimento(dados["descricao"], dados["custo"], dados["codigo"], profissional)
+        self.atualiza_atendimento(atendimento)
         self.__tela_atendimento.mostra_mensagem("Procedimento adicionado")
 
     def alterar_procedimento(self):
@@ -272,6 +290,7 @@ class ControladorAtendimento:
         procedimento_escolhido.descricao = dados["descricao"]
         procedimento_escolhido.custo = dados["custo"]
         procedimento_escolhido.profissional = profissional
+        self.atualiza_atendimento(atendimento)
         self.__tela_atendimento.mostra_mensagem("Procedimento alterado")
 
     def excluir_procedimento(self):
@@ -297,6 +316,7 @@ class ControladorAtendimento:
         for procedimento in atendimento.procedimentos:
             if procedimento.codigo == codigo:
                 atendimento.excluir_procedimento(codigo)
+                self.atualiza_atendimento(atendimento)
                 self.__tela_atendimento.mostra_mensagem("Procedimento excluído")
                 return
             
