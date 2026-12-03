@@ -1,63 +1,102 @@
+from datetime import datetime
 
-from datetime import date, datetime
+import FreeSimpleGUI as sg
 
 
 class TelaPaciente:
 
-    def mostra_tela_opcoes(self) -> int:
-        print("\n-------- PACIENTES --------")
-        print("1 - Incluir paciente")
-        print("2 - Alterar paciente")
-        print("3 - Excluir paciente")
-        print("4 - Listar pacientes")
-        print("0 - Retornar")
-        return self.le_numero_tela("Escolha a opção: ", [0, 1, 2, 3, 4])
+    def __init__(self):
+        self.__window = None
 
-    def le_numero_tela(self, mensagem: str, numeros_validos: list = None) -> int:
+    def open(self):
+        button, values = self.__window.read()
+        return button, values
+
+    def close(self):
+        self.__window.close()
+
+    def mostra_tela_opcoes(self):
+        layout = [
+            [sg.Text("Pacientes", font=("Helvetica", 16))],
+            [sg.Button("Incluir paciente", key=1, size=(30, 1))],
+            [sg.Button("Alterar paciente", key=2, size=(30, 1))],
+            [sg.Button("Excluir paciente", key=3, size=(30, 1))],
+            [sg.Button("Listar pacientes", key=4, size=(30, 1))],
+            [sg.Button("Retornar", key=0, size=(30, 1))]
+        ]
+        self.__window = sg.Window("Pacientes", layout)
+        button, values = self.open()
+        self.close()
+        if button == sg.WIN_CLOSED:
+            return 0
+        return button
+
+    def pega_dados_paciente(self, dados=None):
+        # sem dados: inclusão (campos vazios); com dados: alteração (campos preenchidos)
+        if dados is None:
+            dados = {"nome": "", "celular": "", "cpf": "",
+                     "data_nascimento": None, "tem_responsavel": False}
+
+        nascimento = ""
+        if dados["data_nascimento"] is not None:
+            nascimento = dados["data_nascimento"].strftime("%d/%m/%Y")
+
+        layout = [
+            [sg.Text("Dados do Paciente", font=("Helvetica", 16))],
+            [sg.Text("Nome:", size=(28, 1)), sg.InputText(dados["nome"], key="nome")],
+            [sg.Text("Celular:", size=(28, 1)), sg.InputText(dados["celular"], key="celular")],
+            [sg.Text("CPF (11 dígitos):", size=(28, 1)), sg.InputText(dados["cpf"], key="cpf")],
+            [sg.Text("Data de nascimento (dd/mm/aaaa):", size=(28, 1)),
+             sg.InputText(nascimento, key="data_nascimento")],
+            [sg.Checkbox("Tem responsável", default=dados["tem_responsavel"], key="tem_responsavel")],
+            [sg.Button("Confirmar"), sg.Button("Cancelar")]
+        ]
+        self.__window = sg.Window("Paciente", layout)
+
         while True:
+            button, values = self.open()
+            if button == sg.WIN_CLOSED or button == "Cancelar":
+                self.close()
+                return None
+
             try:
-                valor = int(input(mensagem))
-                if numeros_validos and valor not in numeros_validos:
-                    raise ValueError
-                return valor
+                data_nascimento = datetime.strptime(values["data_nascimento"].strip(), "%d/%m/%Y").date()
             except ValueError:
-                print("Valor inválido.")
-                if numeros_validos:
-                    print("Opções disponíveis:", numeros_validos)
+                self.mostra_mensagem("Data inválida. Use o formato dd/mm/aaaa.")
+                continue
 
-    def pega_dados_paciente(self) -> dict:
-        print("\n-------- DADOS DO PACIENTE --------")
-        nome = input("Nome: ")
-        celular = input("Celular: ")
-        cpf = input("CPF: ").replace(".", "").replace("-", "")
-        data_nascimento = self.__le_data("Data de nascimento (dd/mm/aaaa): ")
-        tem_responsavel = input("Tem responsável? (s/n): ").strip().lower() == "s"
-        return {
-            "nome": nome,
-            "celular": celular,
-            "cpf": cpf,
-            "data_nascimento": data_nascimento,
-            "tem_responsavel": tem_responsavel,
-        }
+            self.close()
+            return {"nome": values["nome"],
+                    "celular": values["celular"],
+                    "cpf": values["cpf"].replace(".", "").replace("-", "").strip(),
+                    "data_nascimento": data_nascimento,
+                    "tem_responsavel": values["tem_responsavel"]}
 
-    def mostra_paciente(self, dados: dict) -> None:
-        print("\nNome:", dados["nome"])
-        print("Celular:", dados["celular"])
-        print("CPF:", dados["cpf"])
-        print("Data de nascimento:", dados["data_nascimento"].strftime("%d/%m/%Y"))
-        print("Tem responsável:", "Sim" if dados["tem_responsavel"] else "Não")
+    def mostra_paciente(self, dados_pacientes):
+        texto = ""
+        for dados in dados_pacientes:
+            texto += "Nome: " + dados["nome"] + "\n"
+            texto += "Celular: " + dados["celular"] + "\n"
+            texto += "CPF: " + dados["cpf"] + "\n"
+            texto += "Data de nascimento: " + dados["data_nascimento"].strftime("%d/%m/%Y") + "\n"
+            if dados["tem_responsavel"]:
+                texto += "Tem responsável: Sim\n"
+            else:
+                texto += "Tem responsável: Não\n"
+            texto += "-" * 40 + "\n"
+        sg.popup_scrolled(texto, title="Pacientes", size=(60, 20))
 
-    def mostra_mensagem(self, mensagem: str) -> None:
-        print(f"\n{mensagem}")
+    def seleciona_paciente(self):
+        layout = [
+            [sg.Text("CPF do paciente:"), sg.InputText(key="cpf", size=(15, 1))],
+            [sg.Button("Confirmar"), sg.Button("Cancelar")]
+        ]
+        self.__window = sg.Window("Selecionar Paciente", layout)
+        button, values = self.open()
+        self.close()
+        if button == sg.WIN_CLOSED or button == "Cancelar":
+            return None
+        return values["cpf"].replace(".", "").replace("-", "").strip()
 
-    def seleciona_paciente(self) -> str:
-        return input("CPF do paciente: ").replace(".", "").replace("-", "")
-
-    # ---------- conversão de texto para data (papel da tela) ----------
-
-    def __le_data(self, mensagem: str) -> date:
-        while True:
-            try:
-                return datetime.strptime(input(mensagem).strip(), "%d/%m/%Y").date()
-            except ValueError:
-                print("Data inválida. Use o formato dd/mm/aaaa.")
+    def mostra_mensagem(self, mensagem):
+        sg.popup(mensagem, title="Pacientes")

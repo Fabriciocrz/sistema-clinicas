@@ -1,5 +1,6 @@
 import FreeSimpleGUI as sg
 
+
 class TelaRelatorio:
 
     def __init__(self):

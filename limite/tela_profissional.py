@@ -1,52 +1,83 @@
+import FreeSimpleGUI as sg
+
 
 class TelaProfissional:
-    
-    def mostra_tela_opcoes(self) -> int:
-        print("\n------- PROFISSIONAIS -------")
-        print("1 - Incluir profissional")
-        print("2 - Alterar profissional")
-        print("3 - Excluir profissional")
-        print("4 - Listar profissionais")
-        print("0 - Retornar")
-        return self.le_numero_tela("Escolha a opção: ", [0, 1, 2, 3, 4])
 
-    def le_numero_tela(self, mensagem: str, numeros_validos: list = None) -> int:
-        while True:
-            try:
-                valor = int(input(mensagem))
-                if numeros_validos and valor not in numeros_validos:
-                    raise ValueError
-                return valor
-            except ValueError:
-                print("Valor inválido.")
-                if numeros_validos:
-                    print("Opções disponíveis:", numeros_validos)
+    def __init__(self):
+        self.__window = None
 
-    def pega_dados_profissional(self) -> dict:
-        print("\n------- DADOS DO PROFISSIONAL -------")
-        nome = input("Nome: ")
-        celular = input("Celular: ")
-        cpf = input("CPF: ").replace(".", "").replace("-", "")
-        especialidade = input("Especialidade: ")
-        registro_profissional = input("Registro profissional: ")
-        return {
-            "nome": nome,
-            "celular": celular,
-            "cpf": cpf,
-            "especialidade": especialidade,
-            "registro_profissional": registro_profissional,
-        }
+    def open(self):
+        button, values = self.__window.read()
+        return button, values
 
-    def mostra_profissional(self, dados: dict) -> None:
-        print(f"Nome:                  {dados['nome']}")
-        print(f"CPF:                   {dados['cpf']}")
-        print(f"Celular:               {dados['celular']}")
-        print(f"Especialidade:         {dados['especialidade']}")
-        print(f"Registro profissional: {dados['registro_profissional']}")
-        print("-" * 40)
+    def close(self):
+        self.__window.close()
 
-    def mostra_mensagem(self, mensagem: str) -> None:
-        print(f"\n{mensagem}")
+    def mostra_tela_opcoes(self):
+        layout = [
+            [sg.Text("Profissionais", font=("Helvetica", 16))],
+            [sg.Button("Incluir profissional", key=1, size=(30, 1))],
+            [sg.Button("Alterar profissional", key=2, size=(30, 1))],
+            [sg.Button("Excluir profissional", key=3, size=(30, 1))],
+            [sg.Button("Listar profissionais", key=4, size=(30, 1))],
+            [sg.Button("Retornar", key=0, size=(30, 1))]
+        ]
+        self.__window = sg.Window("Profissionais", layout)
+        button, values = self.open()
+        self.close()
+        if button == sg.WIN_CLOSED:
+            return 0
+        return button
 
-    def seleciona_profissional(self) -> str:
-        return input("CPF do profissional: ").replace(".", "").replace("-", "")
+    def pega_dados_profissional(self, dados=None):
+        if dados is None:
+            dados = {"nome": "", "celular": "", "cpf": "",
+                     "especialidade": "", "registro_profissional": ""}
+
+        layout = [
+            [sg.Text("Dados do Profissional", font=("Helvetica", 16))],
+            [sg.Text("Nome:", size=(22, 1)), sg.InputText(dados["nome"], key="nome")],
+            [sg.Text("Celular:", size=(22, 1)), sg.InputText(dados["celular"], key="celular")],
+            [sg.Text("CPF (11 dígitos):", size=(22, 1)), sg.InputText(dados["cpf"], key="cpf")],
+            [sg.Text("Especialidade:", size=(22, 1)),
+             sg.InputText(dados["especialidade"], key="especialidade")],
+            [sg.Text("Registro profissional:", size=(22, 1)),
+             sg.InputText(dados["registro_profissional"], key="registro_profissional")],
+            [sg.Button("Confirmar"), sg.Button("Cancelar")]
+        ]
+        self.__window = sg.Window("Profissional", layout)
+        button, values = self.open()
+        self.close()
+        if button == sg.WIN_CLOSED or button == "Cancelar":
+            return None
+        return {"nome": values["nome"],
+                "celular": values["celular"],
+                "cpf": values["cpf"].replace(".", "").replace("-", "").strip(),
+                "especialidade": values["especialidade"],
+                "registro_profissional": values["registro_profissional"]}
+
+    def mostra_profissional(self, dados_profissionais):
+        texto = ""
+        for dados in dados_profissionais:
+            texto += "Nome: " + dados["nome"] + "\n"
+            texto += "CPF: " + dados["cpf"] + "\n"
+            texto += "Celular: " + dados["celular"] + "\n"
+            texto += "Especialidade: " + dados["especialidade"] + "\n"
+            texto += "Registro profissional: " + dados["registro_profissional"] + "\n"
+            texto += "-" * 40 + "\n"
+        sg.popup_scrolled(texto, title="Profissionais", size=(60, 20))
+
+    def seleciona_profissional(self):
+        layout = [
+            [sg.Text("CPF do profissional:"), sg.InputText(key="cpf", size=(15, 1))],
+            [sg.Button("Confirmar"), sg.Button("Cancelar")]
+        ]
+        self.__window = sg.Window("Selecionar Profissional", layout)
+        button, values = self.open()
+        self.close()
+        if button == sg.WIN_CLOSED or button == "Cancelar":
+            return None
+        return values["cpf"].replace(".", "").replace("-", "").strip()
+
+    def mostra_mensagem(self, mensagem):
+        sg.popup(mensagem, title="Profissionais")
