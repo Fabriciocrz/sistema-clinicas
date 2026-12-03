@@ -23,6 +23,8 @@ class ControladorTipoAtendimento:
 
     def incluir_tipo_atendimento(self):
         dados = self.__tela_tipo_atendimento.pega_dados_tipo_atendimento()
+        if dados == None:
+         return
 
         if self.pega_tipo_atendimento_por_codigo(dados["codigo"]) != None:
             self.__tela_tipo_atendimento.mostra_mensagem("Atenção: ja tem um tipo de atendimento com esse código") 
@@ -42,6 +44,8 @@ class ControladorTipoAtendimento:
             return
 
         novos_dados = self.__tela_tipo_atendimento.pega_dados_tipo_atendimento()
+        if novos_dados == None:
+         return
 
         outro_codigo = self.pega_tipo_atendimento_por_codigo(novos_dados["codigo"])
         if outro_codigo != None and outro_codigo != tipo_atendimento:
@@ -80,8 +84,10 @@ class ControladorTipoAtendimento:
             return
 
         else:
-            for tipo_atendimento in tipos:
-                self.__tela_tipo_atendimento.mostra_tipo_atendimento({"codigo": tipo_atendimento.codigo, "nome": tipo_atendimento.nome})
+         dados_tipos = []
+         for tipo_atendimento in tipos:
+             dados_tipos.append({"codigo": tipo_atendimento.codigo, "nome": tipo_atendimento.nome})
+         self.__tela_tipo_atendimento.mostra_tipos_atendimento(dados_tipos)
 
     def pega_tipo_atendimento_por_codigo(self, codigo: int) -> TipoAtendimento:
         return self.__tipo_atendimento_dao.get(codigo)
