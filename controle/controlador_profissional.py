@@ -27,7 +27,7 @@ class ControladorProfissional:
                   4: self.listar_profissionais}
 
         while True:
-            opcao = self.__tela_profissional.tela_opcoes()
+            opcao = self.__tela_profissional.mostra_tela_opcoes()
             if opcao == 0:
                 self.retornar()
                 return

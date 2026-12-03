@@ -28,7 +28,7 @@ class ControladorPaciente:
                   4: self.listar_pacientes}
 
         while True:
-            opcao = self.__tela_paciente.tela_opcoes()
+            opcao = self.__tela_paciente.mostra_tela_opcoes()
             if opcao == 0:
                 self.retornar()
                 return

@@ -31,7 +31,7 @@ class ControladorClinica:
             6: self.desvincular_profissional,
         }
         while True:
-            opcao = self.__tela_clinica.tela_opcoes()
+            opcao = self.__tela_clinica.mostra_tela_opcoes()
             if opcao == 0:
                 self.retornar()
                 return
@@ -145,10 +145,7 @@ class ControladorClinica:
 
         self.__clinica_dao.remove(codigo_antigo)
         self.__clinica_dao.add(clinica)
-        controlador_atendimento = (
-            self.__controlador_sistema.controlador_atendimento
-        )
-        controlador_atendimento.atualiza_atendimentos()
+        self.__controlador_sistema.controlador_atendimento.atualiza_atendimentos()
         self.__tela_clinica.mostra_mensagem("Clínica alterada com sucesso!")
 
     def excluir_clinica(self) -> None:

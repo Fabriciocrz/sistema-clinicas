@@ -25,7 +25,7 @@ class ControladorPagamento:
         }
 
         while True:
-            opcao = self.__tela_pagamento.tela_opcoes()
+            opcao = self.__tela_pagamento.mostra_tela_opcoes()
             if opcao == 0:
                 self.retornar()
                 return
@@ -91,7 +91,7 @@ class ControladorPagamento:
             )
 
         atendimento.incluir_pagamento(pagamento)
-        self.__controlador_sistema.controlador_atendimento.salva_atendimento(
+        self.__controlador_sistema.controlador_atendimento.atualiza_atendimento(
             atendimento
         )
         self.__tela_pagamento.mostra_mensagem(
@@ -181,7 +181,7 @@ class ControladorPagamento:
 
         atendimento.excluir_pagamento(pagamento_escolhido.codigo)
         atendimento.incluir_pagamento(novo_pagamento)
-        self.__controlador_sistema.controlador_atendimento.salva_atendimento(
+        self.__controlador_sistema.controlador_atendimento.atualiza_atendimento(
             atendimento
         )
         self.__tela_pagamento.mostra_mensagem("Pagamento alterado")
@@ -220,7 +220,7 @@ class ControladorPagamento:
         for pagamento in atendimento.pagamentos:
             if pagamento.codigo == codigo:
                 atendimento.excluir_pagamento(codigo)
-                controlador_atendimento.salva_atendimento(
+                controlador_atendimento.atualiza_atendimento(
                     atendimento
                 )
                 self.__tela_pagamento.mostra_mensagem("Pagamento excluído")
